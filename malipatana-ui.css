@@ -2626,3 +2626,11 @@ table.grid tbody tr:hover td:first-child{background:#EEF8F5}
  .modal>.body{min-height:0;overscroll-behavior-y:contain;touch-action:pan-y}
  .modal>footer{position:sticky;bottom:0;z-index:2}
 }
+
+
+/* Mobile notes launcher: compact horizontal control, no vertical content obstruction. */
+@media(max-width:760px){
+ #skTab.sktab{top:auto!important;right:8px!important;bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;transform:none!important;writing-mode:horizontal-tb!important;min-height:44px!important;padding:8px 10px!important;border-radius:12px!important;letter-spacing:0!important;font-size:11px!important;gap:5px!important;max-width:120px!important}
+ #skTab.sktab .lbl{white-space:normal!important;line-height:1.2!important}
+ body.skOpen #skTab.sktab{visibility:hidden!important}
+}
