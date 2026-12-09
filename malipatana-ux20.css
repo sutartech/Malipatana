@@ -543,3 +543,11 @@ body:has(#app.hide) .mal-ux-launcher,body:has(#app.hide) .mal-ux-top,body:has(#a
 @media(max-width:1120px){#app #myGovDocs .mal-doc-workspace{grid-template-columns:1fr}#app #myGovDocs .mal-doc-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#sidebar.sidebar{padding:10px 8px 18px!important}#sidebar .nav{min-height:43px!important;font-size:12px!important}#app #myGovDocs .mal-doc-toolbar{grid-template-columns:1fr 1fr}#app #myGovDocs .mal-doc-search{grid-column:1/-1}#app #myGovDocs .mal-doc-feature-strip{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){#app #myGovDocs .mal-doc-toolbar{grid-template-columns:1fr}#app #myGovDocs .mal-doc-search{grid-column:auto}#app #myGovDocs .mal-doc-feature-strip{grid-template-columns:1fr}#app #myGovDocs .mal-doc-table{min-width:680px}}
+
+/* Compact mobile tools launcher; align with the notes control without overlap. */
+@media screen and (max-width:760px){
+ #malUx20Launcher.mal-ux-launcher{right:8px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;min-height:44px!important;padding:0 10px!important;font-size:11px!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(8,92,80,.16)!important}
+ #malUx20Panel.mal-ux-panel{bottom:calc(146px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;max-height:min(65dvh,calc(100dvh - 165px))}
+ body:has(#malUx20Panel:not([hidden])) #skTab{visibility:hidden!important}
+ body.skOpen #malUx20Launcher{visibility:hidden!important}
+}
