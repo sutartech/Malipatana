@@ -121,7 +121,7 @@
 
 @media(max-width:330px){
  #app .ux-home .ux-kpi-grid{grid-template-columns:minmax(0,1fr)!important}
- #app .ux-home .ux-kpi{min-height:88px!important;grid-template-columns:32px minmax(0,1fr)!important}
+ #app .ux-home .ux-kpi{min-height:88px!important;grid-template-columns:minmax(0,1fr) auto!important}
  #app .mal-notice-detail .ntc{grid-template-columns:minmax(0,1fr)!important}
  #app .mal-notice-detail .ntc .nimg{aspect-ratio:16/9!important;height:auto!important;min-height:0!important}
 }
