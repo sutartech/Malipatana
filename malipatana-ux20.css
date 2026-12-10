@@ -551,3 +551,5 @@ body:has(#app.hide) .mal-ux-launcher,body:has(#app.hide) .mal-ux-top,body:has(#a
  body:has(#malUx20Panel:not([hidden])) #skTab{visibility:hidden!important}
  body.skOpen #malUx20Launcher{visibility:hidden!important}
 }
+
+@media screen and (max-width:760px){body.mal-ux-unified-ready #skTab{display:none!important}}

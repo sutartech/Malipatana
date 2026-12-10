@@ -61,7 +61,7 @@ function refreshList(){
  if(!shown.length){const e=document.createElement('div');e.className='mal-ux-noresults';e.textContent='No matching section';results.appendChild(e);}
 }
 function closePanel(){if(panel){panel.hidden=true;panel.setAttribute('aria-hidden','true');}}
-function openPanel(){if(!active()||!panel)return;panel.hidden=false;panel.setAttribute('aria-hidden','false');refreshList();search.focus();}
+function openPanel(){if(!active()||!panel)return;panel.hidden=false;panel.setAttribute('aria-hidden','false');refreshList();const notes=panel.querySelector('[data-ux-notes]');if(notes)notes.hidden=!document.getElementById('skTab');search.focus();}
 function build(){
  const a=getApp();if(!a||$('#malUx20Launcher'))return;
  const launcher=document.createElement('button');
@@ -71,6 +71,7 @@ function build(){
  launcher.textContent='☷ Tools';
  launcher.onclick=()=>panel&&!panel.hidden?closePanel():openPanel();
  document.body.appendChild(launcher);
+ document.body.classList.add('mal-ux-unified-ready');
  panel=document.createElement('section');panel.id='malUx20Panel';panel.className='mal-ux-panel';
  panel.hidden=true;panel.setAttribute('aria-label','Navigation and display preferences');
  panel.setAttribute('aria-hidden','true');
@@ -78,7 +79,7 @@ function build(){
  '<label class="mal-ux-search-label" for="malUx20Search">Jump to a section</label><input id="malUx20Search" type="search" autocomplete="off" placeholder="Search dashboard sections…">'+
  '<div class="mal-ux-jump-list" id="malUx20Results"></div>'+
  '<div class="mal-ux-settings"><button type="button" data-ux-setting="density" data-label="Spacing"></button><button type="button" data-ux-setting="font" data-label="Text"></button><button type="button" data-ux-setting="contrast" data-label="Contrast"></button><button type="button" data-ux-setting="hints" data-label="Help text"></button><button type="button" data-ux-setting="sidebar" data-label="Sidebar"></button></div>'+
- '<div class="mal-ux-panel-foot"><button type="button" data-ux-print>Print current view</button><button type="button" data-ux-top>Back to top</button><span>Esc closes · Ctrl/⌘ K opens</span></div>';
+ '<div class="mal-ux-panel-foot"><button type="button" data-ux-notes>Notes &amp; targets</button><button type="button" data-ux-print>Print current view</button><button type="button" data-ux-top>Back to top</button><span>Esc closes · Ctrl/⌘ K opens</span></div>';
  document.body.appendChild(panel);
  search=panel.querySelector('#malUx20Search');results=panel.querySelector('#malUx20Results');
  search.addEventListener('input',refreshList);
@@ -92,6 +93,8 @@ function build(){
    (cfg[key]==='hide'?'show':'hide');
   safeSet(cssKey+key,cfg[key]);apply();
  });
+ const notes=panel.querySelector('[data-ux-notes]');
+ notes.onclick=()=>{const tab=document.getElementById('skTab');if(tab){closePanel();tab.click();}};
  panel.querySelector('[data-ux-print]').onclick=()=>{closePanel();window.print()};
  panel.querySelector('[data-ux-top]').onclick=()=>{closePanel();window.scrollTo({top:0,behavior:'smooth'})};
  document.addEventListener('pointerdown',e=>{if(panel&&!panel.hidden&&!panel.contains(e.target)&&!launcher.contains(e.target))closePanel();});
