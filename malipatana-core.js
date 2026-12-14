@@ -8080,7 +8080,7 @@ $('#loginBtn').addEventListener('click', ev => { ev.preventDefault(); }, {passiv
 $('#p').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
 $('#u').addEventListener('keydown', e => { if(e.key === 'Enter') $('#p').focus(); });
 $('#logoutBtn').onclick = doLogout;
-$('#malMyVerifyBtn').onclick = openMyVerification;
+if ($('#malMyVerifyBtn')) $('#malMyVerifyBtn').onclick = openMyVerification;
 $('#refreshBtn').onclick = () => refresh(false);
 $('#menuBtn').onclick = () => $('#sidebar').classList.contains('open') ? closeDrawer() : openDrawer();
 $('#scrim').onclick = closeDrawer;
