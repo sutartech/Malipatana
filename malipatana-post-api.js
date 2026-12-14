@@ -10,13 +10,16 @@ async function malPostApi(apiUrl,action,params){
  const payload=Object.assign({},params,{action,_malAsync:true,_malRequestId:requestId});
  const jsonp=(part)=>new Promise((resolve,reject)=>{
   const cb='malpost_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');
-  let done=false;const timer=setTimeout(()=>finish(Error('The server did not respond. Check your connection.')),10000);
+  let done=false;const timer=setTimeout(()=>finish(Error('Response timed out. Check whether your changes were saved before trying again.')),10000);
   function finish(err,value){if(done)return;done=true;clearTimeout(timer);try{delete window[cb]}catch(e){window[cb]=undefined}script.remove();err?reject(err):resolve(value)}
-  window[cb]=finish.bind(null,null);script.onerror=()=>finish(Error('Cannot retrieve the secure response.'));
+  window[cb]=finish.bind(null,null);script.onerror=()=>finish(Error('Connection interrupted. Check whether your changes were saved before trying again.'));
   script.referrerPolicy='no-referrer';script.src=apiUrl+'?'+new URLSearchParams({action:'postResult',requestId,part,callback:cb,_:Date.now()});document.body.append(script);
  });
- try{await fetch(apiUrl,{method:'POST',mode:'no-cors',credentials:'omit',cache:'no-store',redirect:'follow',
-  headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),referrerPolicy:'no-referrer'});}catch(e){}
+ // A stalled POST may already have reached Apps Script. Poll its receipt, never resend it.
+ const controller=new AbortController();
+ const deadline=setTimeout(()=>controller.abort(),30000);
+ try{await fetch(apiUrl,{method:'POST',signal:controller.signal,mode:'no-cors',credentials:'omit',cache:'no-store',redirect:'follow',
+  headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),referrerPolicy:'no-referrer'});}catch(e){/* The receipt can still confirm the outcome. */}finally{clearTimeout(deadline)}
  async function read(part){
   const start=Date.now();
   while(Date.now()-start<28000){const r=await jsonp(part);if(r&&!r.pending){if(!r.ok)throw Error(r.error||'Secure response expired.');return r;}await new Promise(resolve=>setTimeout(resolve,450));}
