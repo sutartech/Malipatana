@@ -338,3 +338,21 @@
   #app .ux-home .ledger,#app .ux-home .ux-kpi{box-shadow:none!important}
   #app .ux-home .hero{min-height:90px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* Final mobile usability pass: scoped to screen, including dialogs outside #app. */
+@media screen and (max-width:760px){
+ #app .ux-home .ux-kpi{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;gap:4px!important}
+ #app .ux-home .ux-kpi-label{grid-column:1!important;grid-row:1!important;font-size:12px!important;overflow-wrap:normal!important}
+ #app .ux-home .ux-kpi strong{grid-column:1!important;grid-row:2!important;justify-self:start!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #app .ux-home .ux-kpi-foot{grid-column:1!important;grid-row:3!important;font-size:11px!important}
+ #app .mal-notice-pause{flex-basis:44px!important;width:44px!important;min-width:44px!important;min-height:44px!important}
+ #app .ux-home .ux-quick-buttons .btn,#app table.grid td.acts .btn{min-height:44px!important;font-size:12px!important}
+ #app .pagehead .sub,#app .mal-notice-detail .ntc p{font-size:12px!important;line-height:1.5!important}
+ #app .toolbar input:not([type=checkbox]):not([type=radio]),#app .toolbar select,#modalRoot .field .input,#modalRoot .field select,#modalRoot .field textarea{font-size:16px!important;min-height:44px}
+ #modalRoot .modal{box-sizing:border-box;max-width:100vw!important;max-height:96dvh!important;min-width:0!important}
+ #modalRoot .modal>.body{min-width:0;overflow-y:auto;overscroll-behavior:contain}
+ #modalRoot .modal>footer{flex-wrap:wrap;gap:8px}
+ #modalRoot .modal>footer .btn{min-height:44px}
+ #app main.main{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}
+ #app :is(button,a,input,select,textarea):focus-visible,#modalRoot :is(button,a,input,select,textarea):focus-visible{outline:3px solid #b77913;outline-offset:2px}
+}
