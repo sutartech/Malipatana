@@ -220,6 +220,58 @@ try {
   check('Startup handlers: '+err.message, false);
 }
 
+
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+// Simulate a single save per scenario. No network access or real records.
+async function testReceipt(mode, expectedError) {
+  const endpoint='https://example.invalid/exec';
+  const window={crypto:webcrypto}, posts=[], receipts=[], active=new Set();
+  const document={createElement(){return {remove(){active.delete(this)}}},body:{append(script){
+    active.add(script);
+    const query=new URL(script.src).searchParams;
+    receipts.push(query);
+    if(mode==='timeout')return;
+    if(mode==='disconnect')return script.onerror();
+    const reply=window[query.get('callback')];
+    if(mode==='invalid')return reply({ok:true,total:1,body:'{'});
+    if(mode==='expired')return reply({ok:false,error:'Receipt expired'});
+    if(receipts.length===1)return reply({pending:true});
+    reply({ok:true,total:2,body:query.get('part')==='0'?'{"saved":':'true}'});
+  }}};
+  const fetch=async(url,options)=>{
+    posts.push({url,options});
+    if(mode==='lost')throw Error('Response lost');
+    if(mode==='stall')await new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(Error('aborted'))));
+  };
+  const api=runInNewContext(postApi+'\nmalPostApi',{window,document,fetch,AbortController,URLSearchParams,
+    setTimeout:(fn,ms)=>setTimeout(fn,ms===450?0:10),clearTimeout},{timeout:1000});
+  const result=api(endpoint,'save',{note:'sample-private-value'});
+  if(expectedError)await assert.rejects(result,expectedError);
+  else assert.equal((await result).saved,true);
+  assert.equal(posts.length,1);
+  const [{url,options}]=posts;
+  assert.equal(url,endpoint);
+  assert.equal(options.method,'POST');
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.note,'sample-private-value');
+  assert.ok(payload._malRequestId);
+  assert.ok(receipts.length);
+  for(const q of receipts){
+    assert.equal(q.get('requestId'),payload._malRequestId);
+    assert.equal(q.get('action'),'postResult');
+    assert.ok(!q.toString().includes(payload.note));
+  }
+  assert.equal(active.size,0);
+  assert.deepEqual(Object.keys(window),['crypto']);
+}
+for(const [mode,error] of [['normal'],['stall'],['lost'],['timeout',/timed out/i],
+  ['disconnect',/interrupted/i],['invalid',/unreadable/i],['expired',/expired/i]]){
+  const label='Single POST and receipt cleanup: '+mode;
+  try{await testReceipt(mode,error);check(label,true)}
+  catch(err){console.error(err.message);check(label,false)}
+}
+
 const failures=results.filter(r=>!r.pass).length;
 console.log('\n'+(results.length-failures)+'/'+results.length+' static checks passed.');
 if(failures){console.error('Static checks failed. Do not assume this deployment is ready.');process.exitCode=1;}
