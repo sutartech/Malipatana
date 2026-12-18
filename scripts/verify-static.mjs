@@ -188,6 +188,38 @@ check('Public grievance result region announces status and accepts focus',pub.in
 check('Public grievance validation marks invalid fields and clears corrected state',pub.includes("field.setAttribute('aria-invalid','true')")&&pub.includes("field.removeAttribute('aria-invalid')"));
 check('Public grievance submission keeps its existing API action and payload contract',pub.includes("apiPost('publicGrievance', { record: JSON.stringify(payload) })")&&pub.includes("Status: 'Received'"));
 
+
+// Exercise the actual startup bindings without loading accounts or contacting Apps Script.
+import {runInNewContext} from 'node:vm';
+function checkStartupBindings(html, source) {
+  const scriptAt = html.search(/<script\b[^>]*\bsrc=["'](?:\.\/)?malipatana-core\.js\b/i);
+  const markup = html.slice(0, scriptAt).replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const ids = new Set(Array.from(markup.matchAll(/\sid=["']([^"']+)["']/gi), m => m[1]));
+  const start = source.indexOf("$('#loginBtn').onclick");
+  const end = source.indexOf("$('#scrim').onclick = closeDrawer;", start);
+  if (scriptAt < 0 || start < 0 || end < start) throw Error('Review startup test boundaries after layout changes');
+  const bindings = source.slice(start, source.indexOf(';', end) + 1);
+  for (const verifiedButton of [false, true]) {
+    const nodes = new Map();
+    for (const id of ids) nodes.set('#'+id, {addEventListener(name, fn){this[name]=fn}});
+    if (verifiedButton) nodes.set('#malMyVerifyBtn', {});
+    else nodes.delete('#malMyVerifyBtn');
+    const noop = () => {};
+    runInNewContext(bindings, {$:key=>nodes.get(key) || null, doLogin:noop, doLogout:noop,
+      openMyVerification:noop, closeDrawer:noop}, {timeout:1000});
+    for (const id of ['loginBtn','logoutBtn','refreshBtn','menuBtn','scrim',...(verifiedButton?['malMyVerifyBtn']:[])]) {
+      if (typeof nodes.get('#'+id)?.onclick !== 'function') throw Error('Missing click handler for '+id);
+    }
+    for (const id of ['u','p']) if (typeof nodes.get('#'+id)?.keydown !== 'function') throw Error('Missing key handler for '+id);
+  }
+}
+try {
+  checkStartupBindings(index, core);
+  check('Startup handlers work with and without the verification button', true);
+} catch (err) {
+  check('Startup handlers: '+err.message, false);
+}
+
 const failures=results.filter(r=>!r.pass).length;
 console.log('\n'+(results.length-failures)+'/'+results.length+' static checks passed.');
 if(failures){console.error('Static checks failed. Do not assume this deployment is ready.');process.exitCode=1;}
