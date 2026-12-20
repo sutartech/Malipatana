@@ -30,6 +30,15 @@ button.primary{background:#106653;color:white;width:100%;font-size:17px}button.s
 .foot{text-align:center;margin-top:17px;color:#68796e;font-size:12px}a{color:#0c6657}
 .honeypot{position:absolute!important;left:-9000px!important;opacity:0;pointer-events:none}
 @media(max-width:600px){.grid{grid-template-columns:1fr;gap:0}.card{padding:17px}.head{padding:14px}header h1{font-size:19px}}
+/* Direct correction shortcuts and confirmed-submission controls. */
+.mal-review-edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.mal-review-edit button{font:inherit;font-size:12px;font-weight:700;line-height:1.35;min-height:44px;padding:8px 6px;border:1px solid #c9ded3;border-radius:10px;background:#edf5f0;color:#155c49;cursor:pointer}
+.mal-review-edit button:focus-visible{outline:3px solid #2563a1;outline-offset:2px}
+.mal-review-edit button:disabled,.mal-wizard-actions button:disabled{opacity:.62;cursor:not-allowed}
+.mal-register-steps a[aria-disabled=true]{opacity:.62;cursor:not-allowed}
+.mal-wizard-panel{scroll-margin-top:12px}
+.mal-wizard-progress[hidden]{display:none}
+#result:not(:empty){margin:12px 0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="malipatana-connectivity.css?v=3.5.45">
 <style>.mal-register-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px 1px 6px}.mal-register-steps[hidden]{display:none!important}.mal-register-steps a{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:9px 3px;min-height:44px;border:1px solid #b8dccc;background:#e8f5ef;border-radius:11px;color:#125b48;font-size:clamp(10px,2.6vw,12px);font-weight:800;text-decoration:none;white-space:nowrap}.mal-register-steps a:focus-visible,.mal-register-steps a:hover{outline:2px solid #d6a341;outline-offset:2px}.mal-register-steps a:nth-child(1){background:#e3f3ff;border-color:#9dd1ee;color:#174e75}
@@ -156,13 +165,15 @@ button.primary{background:#106653;color:white;width:100%;font-size:17px}button.s
 <div class="mal-wizard-actions"><button type="button" class="secondary mal-back" data-back="1">← Back</button><button type="button" class="primary mal-next" data-next="3">Review my details →</button></div>
 </section>
 <section class="card mal-wizard-panel" id="malRegSubmit" data-wizard-step="3" hidden><h2>4. Review and submit</h2>
-<p class="hint">Please check your details before sending them to the village administrator. Use Back to make corrections.</p>
+<p class="hint">Check your details before sending them to the village administrator. You can correct any part of the form below.</p>
+<div class="mal-review-edit" aria-label="Edit your details"><button type="button" class="secondary mal-back" data-back="0">Edit personal</button><button type="button" class="secondary mal-back" data-back="1">Edit household</button><button type="button" class="secondary mal-back" data-back="2">Edit other details</button></div>
 <div id="malReviewSummary" class="mal-review-summary" aria-live="polite"></div>
 <div class="consent"><input id="consent" type="checkbox" required><label for="consent">I have permission to submit these details and understand they will be seen by authorised village administrators before being added to the official register.</label></div>
 <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div id="result" role="status" aria-live="polite"></div>
 <div class="mal-wizard-actions"><button type="button" class="secondary mal-back" data-back="2">← Back to details</button><button id="sendBtn" type="submit" class="primary">Confirm &amp; send for review</button></div>
 <details class="mal-reg-help"><summary>How your submission is verified</summary><div id="malDupStatusSubmit" class="mal-dup-status" role="status" aria-live="polite" data-state="unavailable"><strong>Existing record check</strong><span id="malDupTextSubmit">Admin will compare the submitted details with existing records before approval.</span></div></details>
-<div id="result" role="status" aria-live="polite"></div>
+
 <p class="hint" style="margin-top:12px">Submitting does <b>not</b> automatically add anyone to the official village register. Admin must first check and approve the details.</p>
 </section></form>
 <section class="card" id="done"><h2>Thank you! Details received</h2><p>Your information is safely in the Admin review queue. Your family relationship and register category will be decided later by Admin.</p><div class="banner" id="reference"></div><p id="photoStatus" class="hint"></p><div class="next-actions"><button class="primary" type="button" id="newForm">+ Add another person (same Sahi)</button><button class="secondary" type="button" id="blankForm">Start blank form</button></div></section>
@@ -232,11 +243,11 @@ function show(text,ok){$('result').className=ok?'success':'error';$('result').te
    if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
  }
  function wizardGo(next){
-   if(next<0||next>3)return;
+   if(next<0||next>3||currentAttempt||submitting)return;
    // Tabs and Continue buttons navigate freely; incomplete fields are allowed.
    if(next===3)wizardBuildReview();
    wizardStep=next;wizardPaint();wizardFocusCurrentPanel();
-   window.scrollTo({top:$('malRegBasic').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});
+   wizardPanels[wizardStep].scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  }
  function wizardValidateAll(){
    for(const panel of wizardPanels){
@@ -247,6 +258,7 @@ function show(text,ok){$('result').className=ok?'success':'error';$('result').te
          wizardPaint();
          wizardFocusCurrentPanel();
          field.focus({preventScroll:true});
+         field.scrollIntoView({block:"center",behavior:"auto"});
          field.reportValidity();
          return false;
        }
@@ -296,6 +308,20 @@ function makeThumb(file){return new Promise((resolve,reject)=>{
  }catch(err){URL.revokeObjectURL(objectURL);reject(err)}};img.onerror=()=>{URL.revokeObjectURL(objectURL);reject(Error('This image could not be opened.'))};img.src=objectURL;
  })}
 let currentAttempt=null,backgroundUploads=0;
+const registrationLockedFields=new Map();
+function registrationLock(lock){
+ const form=$('registration');
+ if(lock){
+   for(const field of form.querySelectorAll('input,select,textarea,button')){
+     if(field.id==='sendBtn'||registrationLockedFields.has(field))continue;
+     registrationLockedFields.set(field,field.disabled);field.disabled=true;
+   }
+ }else{
+   for(const [field,disabled] of registrationLockedFields)field.disabled=disabled;
+   registrationLockedFields.clear();
+ }
+ wizardLinks.forEach(link=>{if(lock)link.setAttribute('aria-disabled','true');else link.removeAttribute('aria-disabled')});
+}
 async function confirmReceipt(key,kind='record',limitMs=30000){
  const end=Date.now()+limitMs;let lastError=null;
  while(Date.now()<end){
@@ -435,6 +461,7 @@ $('registration').addEventListener('submit',async event=>{
   currentAttempt={key:newSecret(),values,photo:$('photo').files[0]||null,sahi:$('publicSahi').value,sahiOther:$('publicSahiOtherRow').querySelector('input').value};
  }
  const attempt=currentAttempt;
+ registrationLock(true);
  submitting=true;$('sendBtn').disabled=true;
  $('sendBtn').textContent='Checking submission…';
  show('Checking with the village server. Your submission is not confirmed until a registration number appears. Please keep this page open.',true);
@@ -442,7 +469,7 @@ $('registration').addEventListener('submit',async event=>{
   const receipt=await submitAndCheck(attempt);
   currentAttempt=null;
   $('reference').textContent='Registration number: '+receipt.id+' · Status: '+receipt.status+(receipt.reviewRequired?' · Possible duplicate flagged for Admin verification':'');
-  $('registration').style.display='none';$('done').style.display='block';$('malRegisterSteps').hidden=true;
+  $('registration').style.display='none';$('done').style.display='block';$('malRegisterSteps').hidden=true;document.querySelector('.mal-wizard-progress').hidden=true;
   $('done').scrollIntoView({behavior:'smooth',block:'start'});
   // The Add Another action is available IMMEDIATELY after the receipt is confirmed.
   // Upload the optional photo without blocking the main success screen.
@@ -450,7 +477,8 @@ $('registration').addEventListener('submit',async event=>{
  }catch(err){
   if(err.unconfirmed){
    show(err.message,false);
-   $('sendBtn').textContent='Check / retry this submission';
+   $('sendBtn').textContent='Check / retry same submission';
+   show(err.message+' For your protection, the details are locked until this request is confirmed or rejected. Please keep this page open.',false);
   }else{
    currentAttempt=null; // A known rejection may need corrected form values.
    show((err.message||'Submission could not be accepted.') + (/registration.*(?:disabled|not enabled)|spreadsheet not configured|setupSimpleRegistration/i.test(String(err.message||'')) ? ' This is an administrator setup issue, not a mistake in your form. Please contact the village administrator.' : ' Please check your details or contact Admin before trying again.'),false);
@@ -458,7 +486,7 @@ $('registration').addEventListener('submit',async event=>{
   }
  }finally{
   submitting=false;$('sendBtn').disabled=false;
-  if(!currentAttempt)$('sendBtn').textContent='Send for Admin Review';
+  if(!currentAttempt){registrationLock(false);$('sendBtn').textContent='Send for Admin Review';}
  }
 });
 function resetForAnother(keepSahi){
@@ -475,7 +503,7 @@ function resetForAnother(keepSahi){
  $('photoPreview').src='icon-180.png';
  setBirthMode();
  if(publicMarital&&publicSpouse)publicSpouse.hidden=!['Married','Widowed','Divorced','Separated'].includes(publicMarital.value);
- $('done').style.display='none';form.style.display='block';$('malRegisterSteps').hidden=false;
+ $('done').style.display='none';form.style.display='block';$('malRegisterSteps').hidden=false;document.querySelector('.mal-wizard-progress').hidden=false;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('newForm').onclick=()=>resetForAnother(true);
