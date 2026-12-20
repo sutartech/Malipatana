@@ -144,7 +144,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request,result,data);
         if(request==PICK&&picker!=null){picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));picker=null;}
     }
-    @Override public void onBackPressed(){handleBack();}
+    // Android 13+ uses the registered OnBackInvokedCallback; this fallback is for Android 8–12 only.\n    @android.annotation.SuppressLint("GestureBackNavigation")\n    @Override public void onBackPressed(){\n        if(android.os.Build.VERSION.SDK_INT<33)handleBack();\n        else super.onBackPressed();\n    }
     private void handleBack(){
         if(web.canGoBack()){errorPanel.setVisibility(View.GONE);web.goBack();}
         else new AlertDialog.Builder(this).setMessage("Close Malipatana?").setNegativeButton("Stay",null).setPositiveButton("Close",(d,w)->finish()).show();
