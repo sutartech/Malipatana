@@ -51,6 +51,22 @@
 <link rel="stylesheet" href="malipatana-mobile-dashboard-polish.css?v=20261124-1">
 <link rel="stylesheet" href="malipatana-all-screen-responsive.css?v=20261124-1">
 <link rel="stylesheet" href="malipatana-module-consistency.css?v=20261124-1">
+<style id="mal-resident-home-style">
+#login .mal-resident-links{margin:0 0 15px;text-align:left}
+#login .mal-resident-label{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin:0 0 9px;color:#153c43;font-size:14px}
+#login .mal-resident-label span{font-size:11px;color:#52666a;font-weight:600}
+#login .mal-resident-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#login .mal-resident-card{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;min-width:0;min-height:91px;padding:10px 8px;border:1px solid #bfdace;border-radius:12px;text-decoration:none;line-height:1.35;color:#104a40;background:#eaf7f1;overflow-wrap:anywhere}
+#login .mal-resident-card span{font-size:12px;font-weight:700}
+#login .mal-resident-card b{font-size:13px;line-height:1.25;font-weight:750}
+#login .mal-resident-card small{font-size:11px;line-height:1.3;margin-top:auto}
+#login .mal-resident-fund{background:#eaf2fb;color:#224c78;border-color:#c0d4ed}
+#login .mal-resident-voice{background:#fff3db;color:#78450d;border-color:#edd2a0}
+#login .mal-resident-card:hover{box-shadow:0 2px 7px #153c4318;text-decoration:none}
+#login .mal-resident-card:focus-visible{outline:3px solid #205c95;outline-offset:2px}
+#login .mal-resident-separator{height:1px;background:#d4e1dc;margin:0 0 15px}
+@media(max-width:360px){#login .mal-resident-grid{grid-template-columns:1fr}#login .mal-resident-card{min-height:44px;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px 7px}#login .mal-resident-card small{grid-column:2;margin:0}#login .mal-resident-card span{grid-row:1/3}}
+</style>
 </head>
 <body>
 <a class="mal-skip-link" href="#main">Skip to main content</a>
@@ -85,6 +101,15 @@
     </div>
 
     <div class="formside">
+      <nav class="mal-resident-links" aria-label="Village services without signing in">
+        <div class="mal-resident-label"><strong>Village services</strong><span>No sign-in required</span></div>
+        <div class="mal-resident-grid">
+          <a class="mal-resident-card mal-resident-family" href="register.html"><span lang="or">ପରିବାର ପଞ୍ଜୀକରଣ</span><b>Family registration</b><small>Register or update →</small></a>
+          <a class="mal-resident-card mal-resident-fund" href="public.html"><span lang="or">ଗ୍ରାମ ପାଣ୍ଠି</span><b>Village accounts</b><small>View fund totals →</small></a>
+          <a class="mal-resident-card mal-resident-voice" href="suggestions.html"><span lang="or">ପରାମର୍ଶ</span><b>Suggestions</b><small>Share an idea →</small></a>
+        </div>
+      </nav>
+      <div class="mal-resident-separator"></div>
       <div class="kicker">VILLAGE COMMITTEE ACCESS</div>
       <h3>Welcome</h3>
       <p class="lead">Sign in with username, registered mobile + password, or verified email + password.</p>
@@ -144,9 +169,7 @@
       </div>
       <button class="repair" id="repairBtn">↻ Repair cache / session</button>
       <div class="helpline">Trouble signing in? Ask the village admin to check your row in the Users sheet.</div>
-        <a class="pubway" href="public.html">See the village account without signing in →</a>
-        <a class="pubway" href="register.html">Fill village family details — no login required →</a>
-        <a class="pubway" href="suggestions.html">💡 Suggest ideas for village welfare — no login →</a>
+
     </div>
 
   </div>
