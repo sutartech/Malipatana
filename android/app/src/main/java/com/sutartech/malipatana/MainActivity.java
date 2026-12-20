@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().setStatusBarColor(GREEN);
-        getWindow().setNavigationBarColor(BG);
+        getWindow().setNavigationBarColor(GREEN);\n        if(android.os.Build.VERSION.SDK_INT>=30){\n            android.view.WindowInsetsController bars=getWindow().getInsetsController();\n            if(bars!=null)bars.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);\n            getWindow().setNavigationBarColor(BG);\n        }
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
         if(android.os.Build.VERSION.SDK_INT>=35){
             root.setOnApplyWindowInsetsListener((view,insets)->{
