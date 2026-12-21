@@ -272,6 +272,27 @@ for(const [mode,error] of [['normal'],['stall'],['lost'],['timeout',/timed out/i
   catch(err){console.error(err.message);check(label,false)}
 }
 
+
+/* Test the public register summary using synthetic aggregate figures only. */
+try {
+  const start=pub.indexOf('function render(d){'),end=pub.indexOf('/* ---------- grievances: raise',start);
+  assert.ok(start>=0&&end>start,'Public render test boundaries');
+  const nodes=new Map();
+  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)}};
+  const render=runInNewContext('var LAST;'+pub.slice(start,end)+';render',{
+    document,t:v=>v,num:v=>Number(v)||0,money:v=>'₹'+v,fmtDate:v=>v||'',esc:v=>String(v??'')
+  });
+  for(const [title,fund,shows,expected,absent] of [
+    ['Hidden breakdown preserves balance and omits contributions',{available:1234,contributions:999},{breakdown:false},'₹1234','₹999'],
+    ['Published zero is shown as zero',{available:0},{},'₹0','Not published'],
+    ['Missing balance is explicitly unavailable',{contributions:123},{},'Not published','Nothing has been recorded'],
+    ['Overlapping expenses carry a visible warning',{available:52,expenditure:12,emergencyPaid:12},{},'Support entries may overlap','How it adds up']
+  ]){
+    render({fund,shows});const html=nodes.get('out').innerHTML;
+    check(title,html.includes(expected)&&!html.includes(absent));
+  }
+} catch(err){check('Public balance render: '+err.message,false);}
+
 const failures=results.filter(r=>!r.pass).length;
 console.log('\n'+(results.length-failures)+'/'+results.length+' static checks passed.');
 if(failures){console.error('Static checks failed. Do not assume this deployment is ready.');process.exitCode=1;}
