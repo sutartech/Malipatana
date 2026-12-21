@@ -1341,8 +1341,24 @@ function offerReceipt(rec){
     </div>
     <footer>
       <button class="btn" onclick="closeModal()">Not now</button>
+      <button class="btn" id="receiptCopy" type="button">Copy receipt</button>
       <button class="btn btn-primary" id="waGo">Send on WhatsApp</button>
     </footer>`);
+  const copy = document.getElementById('receiptCopy');
+  if(copy) copy.onclick = async () => {
+    try {
+      if(!navigator.clipboard || !navigator.clipboard.writeText) throw Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(receiptText(rec));
+      toast('Receipt copied', 'good');
+    }catch(err){
+      const box=document.querySelector('.receipt');
+      if(box && window.getSelection){
+        const range=document.createRange();range.selectNodeContents(box);
+        const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      }
+      toast('Automatic copy unavailable. Select and copy the receipt manually.', 'bad');
+    }
+  };
   const b = document.getElementById('waGo');
   if(b) b.onclick = () => { sendReceipt(rec); closeModal(); };
 }
