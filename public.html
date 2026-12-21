@@ -391,6 +391,8 @@ header.top .veil{background:linear-gradient(176deg,#0B2635B8 0%,#123A41A3 45%,#0
 .public-fin-disclosure-body b{color:#263c35}
 @media(max-width:560px){.public-fin-disclosure-body{padding:10px 16px 15px}}
 @media print{.public-fin-disclosure{break-inside:avoid;box-shadow:none}}
+
+.mal-fund-basis{margin:4px 0 10px;color:#d4e5ed;font-size:12px;line-height:1.5}.fundmain .v{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.fund .row .a{font-variant-numeric:tabular-nums}
 </style>
 
 <style id="mal-notice-links-css">.ntc .mal-notice-link,.noticeboard .mal-notice-link{color:#075f70;text-decoration:underline;text-underline-offset:3px;font-weight:700;overflow-wrap:anywhere}.ntc .mal-notice-link:hover,.noticeboard .mal-notice-link:hover{color:#ad441f}</style>
@@ -555,7 +557,7 @@ header.top .veil{background:linear-gradient(176deg,#0B2635B8 0%,#123A41A3 45%,#0
 var API_URL = 'https://script.google.com/macros/s/AKfycbzKN7T8vWfnqCfwtr_NNw3GWNwowWXxs1yntIjnndX_CnisIP2r1veilwEV3pVBLe9rlw/exec';
 
 var num = function(v){ var n = Number(String(v == null ? 0 : v).replace(/[^0-9.-]/g, '')); return isNaN(n) ? 0 : n; };
-var money = function(v){ var n = Math.round(num(v)); return (n < 0 ? '−₹' : '₹') + Math.abs(n).toLocaleString('en-IN'); };
+var money = function(v){ var n = Math.round(num(v)*100)/100; return (n < 0 ? '−₹' : '₹') + Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:n%1===0?0:2,maximumFractionDigits:2}); };
 var esc = function(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(m){
   return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]; }); };
 var fmtDate = function(v){
@@ -570,6 +572,16 @@ var fmtDate = function(v){
    rather than rendering blank. */
 var OR = window.OR || {};
 var LANG = 'en';
+Object.assign(OR,{
+  'Not published':'ପ୍ରକାଶିତ ହୋଇନାହିଁ',
+  'A balance has not been published by the committee.':'କମିଟି ପାଣ୍ଠିର ଅବଶିଷ୍ଟ ରାଶି ପ୍ରକାଶ କରିନାହିଁ।',
+  'Recorded balance from the village fund register as of the date above.':'ଉପରୋକ୍ତ ତାରିଖ ଅନୁସାରେ ଗ୍ରାମ ପାଣ୍ଠି ରେଜିଷ୍ଟରରେ ଲିପିବଦ୍ଧ ଅବଶିଷ୍ଟ ରାଶି।',
+  'Fund breakdown':'ପାଣ୍ଠିର ବିବରଣୀ',
+  'Detailed fund entries are not published by the committee.':'କମିଟି ପାଣ୍ଠିର ବିସ୍ତୃତ ବିବରଣୀ ପ୍ରକାଶ କରିନାହିଁ।',
+  'Recorded fund entries':'ପାଣ୍ଠିର ଲିପିବଦ୍ଧ ବିବରଣୀ',
+  'Recorded fund balance':'ଲିପିବଦ୍ଧ ଅବଶିଷ୍ଟ ପାଣ୍ଠି',
+  'Support entries may overlap expenditure. Use the published balance below.':'ସହାୟତା ରାଶି ଖର୍ଚ୍ଚରେ ଅନ୍ତର୍ଭୁକ୍ତ ହୋଇଥାଇପାରେ। ନିମ୍ନରେ ପ୍ରକାଶିତ ଅବଶିଷ୍ଟ ରାଶି ଦେଖନ୍ତୁ।'
+});
 function t(s){
   if(LANG !== 'or') return s;
   var k = String(s == null ? '' : s);
@@ -645,7 +657,10 @@ function render(d){
   LAST = d;
   var f = d.fund || null, c = d.counts || null, v = d.village || {};
   var show = d.shows || {};
-  var available = f ? num(f.available) : 0;
+  var availableKnown = !!f && f.available !== null && f.available !== undefined && String(f.available).trim() !== '' && Number.isFinite(Number(String(f.available).replace(/[,₹\s]/g,'')));
+  var available = availableKnown ? num(f.available) : 0;
+  var availableLabel = availableKnown ? money(available) : t('Not published');
+  var breakdownVisible = show.breakdown !== false;
 
   document.getElementById('title').textContent = v.name || 'Malipatana';
   document.getElementById('place').textContent = String(v.area || '').toUpperCase();
@@ -669,13 +684,14 @@ function render(d){
   var lead = '';
   if(f){
     var empty = !rows.length;
-    var say = empty
-      ? t('Nothing has been recorded in the fund register yet. This figure will move as soon as the committee enters the first contribution.')
-      : t('Money the committee holds today, after everything recorded in the register.');
+    var say = !availableKnown ? t('A balance has not been published by the committee.')
+      : t('Recorded balance from the village fund register as of the date above.');
     /* The card is always two columns. With an empty register the right half
        explains how the fund works instead of sitting blank — a full-bleed dark
        card with one narrow column of text was the "mostly empty" complaint. */
-    var side = empty
+    var side = !breakdownVisible
+      ? '<div class="fundledger"><div class="lhead">' + t('Fund breakdown') + '</div><div class="fundhow"><div><span>' + t('Detailed fund entries are not published by the committee.') + '</span></div></div></div>'
+      : empty
       ? '<div class="fundledger"><div class="lhead">' + t('How the village fund works') + '</div>' +
         '<div class="fundhow">' +
         how('Chanda from families', 'Each household pays a monthly share to the committee.') +
@@ -683,17 +699,18 @@ function render(d){
         how('Spent on the village', 'Emergency help, medical and school support, repairs and festivals.') +
         '</div></div>'
       : '<div class="fundledger">' +
-        '<div class="lhead">' + t('How it adds up') + '</div>' +
+        '<div class="lhead">' + t('Recorded fund entries') + '</div>' +
+        '<p class="mal-fund-basis">' + t('Support entries may overlap expenditure. Use the published balance below.') + '</p>' +
         '<div class="rows" style="padding:0">' + rows.map(function(r){
           return '<div class="row ' + r[0] + '"><div class="n">' + esc(r[1]) + '<em>' + esc(r[2]) + '</em></div>' +
                  '<div class="a">' + (r[3] < 0 ? '\u2212' : '+') + ' ' + money(Math.abs(r[3])) + '</div></div>';
         }).join('') +
-        '<div class="row total"><div class="n">' + t('Balance in hand') + '</div><div class="a">' + money(available) + '</div></div>' +
+        '<div class="row total"><div class="n">' + t('Balance in hand') + '</div><div class="a">' + availableLabel + '</div></div>' +
         '</div></div>';
     lead += '<div class="card fund"><div class="fundgrid split">' +
       '<div class="fundmain">' +
-        '<div class="cap">' + t('Fund available today') + '</div>' +
-        '<div class="v">' + money(available) + '</div>' +
+        '<div class="cap">' + t('Recorded fund balance') + '</div>' +
+        '<div class="v">' + availableLabel + '</div>' +
         '<div class="rule"></div>' +
         '<div class="say">' + say + '</div>' +
       '</div>' + side +
